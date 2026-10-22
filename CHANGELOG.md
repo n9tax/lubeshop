@@ -3,6 +3,13 @@
 What changed in each release of The Lube Shop, newest first. Each section is
 also published as that version's release notes on GitHub.
 
+## 1.1.10 — 2026-10-22
+
+- **Insert several files at once.** In a disk image's insert picker, Space ticks
+  files — from any folder — and Enter inserts them all. The image is saved back
+  once at the end, and any file that doesn't fit is named while the rest still go
+  in. With nothing ticked, Enter works as before.
+
 ## 1.1.9 — 2026-09-27
 
 - **Batch write a disk set.** New on the main menu (`h`): pick a folder, tick the

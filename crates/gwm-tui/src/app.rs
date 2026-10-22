@@ -2895,6 +2895,23 @@ impl App {
                     self.screen = Screen::Settings;
                 }
             }
+            // Space ticks a file to insert (several at once, from any folder).
+            // The storage-folder picker keeps Space for typing.
+            KeyCode::Char(' ') if !pick_dir => {
+                if let Some(fb) = self.file_browser.as_mut() {
+                    if !fb.toggle_pick() {
+                        self.notice = Some("Only files can be ticked — → opens a folder.".to_string());
+                    }
+                }
+            }
+            // Enter with files ticked inserts them all; otherwise it opens the
+            // highlighted folder or inserts the highlighted file, as before.
+            KeyCode::Enter if self.file_browser.as_ref().is_some_and(|fb| !fb.picked.is_empty()) => {
+                if let Some(fb) = self.file_browser.take() {
+                    self.host_dir = fb.dir;
+                    self.do_insert_paths(&fb.picked);
+                }
+            }
             KeyCode::Right | KeyCode::Enter => {
                 let picked = self.file_browser.as_mut().and_then(FileBrowser::enter);
                 if let Some(file) = picked {
@@ -2916,6 +2933,39 @@ impl App {
             }
             _ => {}
         }
+    }
+
+    /// Insert several host files, then save the image back once (for a flux
+    /// master that's one re-encode, not one per file). A file that won't go in
+    /// (disk full, a name the filesystem refuses) is reported; the rest still go.
+    fn do_insert_paths(&mut self, srcs: &[PathBuf]) {
+        if srcs.len() == 1 {
+            return self.do_insert_path(&srcs[0]);
+        }
+        let fs = self.browse_fs();
+        let mut failed: Vec<(String, String)> = Vec::new();
+        for src in srcs {
+            let name = src.file_name().and_then(|s| s.to_str()).unwrap_or("FILE").to_string();
+            if let Err(err) = fs.insert(&self.browse_image, src, &name, 0) {
+                failed.push((name, err.to_string()));
+            }
+        }
+        let done = srcs.len() - failed.len();
+        if done > 0 {
+            self.after_image_modified();
+        }
+        // Refresh the listing first, then report: what went in (or didn't) is
+        // the message to keep on screen.
+        self.open_browser();
+        self.notice = Some(match failed.as_slice() {
+            [] => format!("Inserted {done} files"),
+            [(name, why)] => format!("Inserted {done} of {} — {name} failed: {why}", srcs.len()),
+            [(name, why), rest @ ..] => format!(
+                "Inserted {done} of {} — {name} failed: {why} (and {} more)",
+                srcs.len(),
+                rest.len()
+            ),
+        });
     }
 
     fn do_insert_path(&mut self, src: &Path) {
@@ -8130,5 +8180,58 @@ mod batch_write {
         assert_eq!(app.screen, Screen::Menu);
         assert!(app.bwrite.is_none());
         let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod insert_many {
+    use super::*;
+
+    /// Space ticks, Enter inserts every ticked file (one attempt each, one
+    /// report); with nothing ticked Enter keeps its old meaning. The image here
+    /// doesn't exist, so every insert fails — which proves each ticked file was
+    /// tried without needing a filesystem tool on the test machine.
+    #[test]
+    fn enter_inserts_all_ticked_files_and_reports_failures() {
+        let root = std::env::temp_dir().join(format!("gwm-insert-many-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        for f in ["A.TXT", "B.TXT", "C.TXT"] {
+            std::fs::write(root.join(f), "x").unwrap();
+        }
+        let mut app = App::new(crate::app::test_core());
+        app.browse_driver = FsKind::Trs;
+        app.browse_image = root.join("missing.dmk");
+        app.file_browse_mode = FileBrowseMode::InsertFile;
+        app.file_browser = Some(FileBrowser::new(root.clone()));
+        app.screen = Screen::FileBrowse;
+        let key = |app: &mut App, k| app.test_key(k, KeyModifiers::NONE);
+
+        key(&mut app, KeyCode::Char(' ')); // A.TXT
+        key(&mut app, KeyCode::Down);
+        key(&mut app, KeyCode::Down);
+        key(&mut app, KeyCode::Char(' ')); // C.TXT
+        let fb = app.file_browser.as_ref().unwrap();
+        assert_eq!(fb.picked, vec![root.join("A.TXT"), root.join("C.TXT")]);
+        assert!(fb.filter.is_empty(), "Space ticks rather than typing into Find");
+
+        key(&mut app, KeyCode::Enter);
+        assert!(app.file_browser.is_none(), "the picker closes");
+        let notice = app.notice.clone().unwrap_or_default();
+        assert!(notice.starts_with("Inserted 0 of 2 — A.TXT failed"), "{notice}");
+        assert!(notice.ends_with("(and 1 more)"), "{notice}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The storage-folder picker still types a space into Find.
+    #[test]
+    fn folder_picker_keeps_space_for_typing() {
+        let mut app = App::new(crate::app::test_core());
+        app.file_browse_mode = FileBrowseMode::PickDir;
+        app.file_browser = Some(FileBrowser::new(std::env::temp_dir()));
+        app.screen = Screen::FileBrowse;
+        app.test_key(KeyCode::Char('a'), KeyModifiers::NONE);
+        app.test_key(KeyCode::Char(' '), KeyModifiers::NONE);
+        assert_eq!(app.file_browser.as_ref().unwrap().filter, "a ");
     }
 }

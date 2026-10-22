@@ -2900,10 +2900,16 @@ fn render_file_browse(app: &mut App, frame: &mut Frame, area: Rect) {
         Span::raw(fb.filter.clone()),
         Span::styled("▏", Style::default().fg(theme().accent)),
     ])])
-    .block(bordered(if pick_dir {
-        "Pick a storage folder  (→ open · Enter use this folder · ← up · Esc cancel)"
+    .block(bordered(&if pick_dir {
+        "Pick a storage folder  (→ open · Enter use this folder · ← up · Esc cancel)".to_string()
+    } else if fb.picked.is_empty() {
+        "Pick files to insert  (Space tick · →/Enter open · ← up · Esc cancel)".to_string()
     } else {
-        "Pick a file to insert  (→/Enter open · ← up · Esc cancel)"
+        format!(
+            "{} file{} ticked  (Space tick · Enter insert them · → open · ← up · Esc cancel)",
+            fb.picked.len(),
+            if fb.picked.len() == 1 { "" } else { "s" }
+        )
     }));
     frame.render_widget(filter, rows[0]);
 
@@ -2918,11 +2924,25 @@ fn render_file_browse(app: &mut App, frame: &mut Frame, area: Rect) {
                         format!("{}/", entry.name),
                         Style::default().fg(theme().accent).add_modifier(Modifier::BOLD),
                     )))
-                } else {
+                } else if pick_dir {
                     ListItem::new(Line::from(Span::styled(
                         entry.name.clone(),
                         Style::default().fg(theme().text),
                     )))
+                } else {
+                    // Insert mode: a tick box on every file.
+                    let picked = fb.is_picked(&entry.name);
+                    ListItem::new(Line::from(vec![
+                        Span::styled(if picked { "[x] " } else { "[ ] " }, Style::default().fg(theme().accent)),
+                        Span::styled(
+                            entry.name.clone(),
+                            if picked {
+                                Style::default().fg(theme().text).add_modifier(Modifier::BOLD)
+                            } else {
+                                Style::default().fg(theme().text)
+                            },
+                        ),
+                    ]))
                 }
             })
             .collect()
@@ -3596,7 +3616,7 @@ fn status_hint(app: &App) -> &'static str {
                 if app.file_browse_is_dir_mode() {
                     "  ↑/↓ · → open folder · ← up · type to find · Enter use this folder · Esc"
                 } else {
-                    "  ↑/↓ · → open · ← up · type to find · Enter pick · Esc"
+                    "  ↑/↓ · Space tick · Enter insert (ticked, or this one) · → open · ← up · type to find · Esc"
                 }
             }
             Screen::NewImageName => "  type a name · Enter create · Esc back",

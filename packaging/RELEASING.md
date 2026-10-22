@@ -25,7 +25,8 @@ and the `.deb` still says `0.1.0`; leave `pkgver` behind and `makepkg -si` silen
 builds an old release. Use the helper script so they can't drift:
 
 First write the release notes: a `## X.Y.Z — YYYY-MM-DD` section at the top of
-`CHANGELOG.md`, committed with the work. `release.yml` publishes that section as
+`CHANGELOG.md`, committed with the work (rename the `## Unreleased` section, where
+changes collect between releases). `release.yml` publishes that section as
 the GitHub release's notes (plus a compare link), and `release.sh` refuses to run
 without it. `packaging/release-notes.sh X.Y.Z` prints exactly what will be published.
 
