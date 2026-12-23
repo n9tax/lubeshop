@@ -232,11 +232,13 @@ jobs:
           dpkg -s lubeshop | grep -E '^(Status|Architecture|Version|Depends)'
       - name: Start it
         # It runs until a key is pressed, so being stopped by timeout (124) is a pass.
+        # --foreground: otherwise timeout puts it in the background, where the kernel
+        # pauses it as soon as it touches the terminal and nothing is ever drawn.
         run: |
           rc=0
-          TERM=xterm script -qec "stty rows 40 cols 120; timeout 5 lubeshop" /dev/null > screen.txt < /dev/null || rc=$?
+          TERM=xterm script -qefc "stty rows 40 cols 120; timeout --foreground 5 lubeshop" screen.txt > /dev/null < /dev/null || rc=$?
           echo "exit $rc, $(wc -c < screen.txt) bytes drawn"
-          [ "$rc" = 124 ] && [ "$(wc -c < screen.txt)" -gt 500 ]
+          [ "$rc" = 124 ] && grep -q 'Lube Shop' screen.txt
 
   release:
     name: publish release
