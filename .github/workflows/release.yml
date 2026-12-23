@@ -70,12 +70,12 @@ jobs:
 
   macos:
     name: build macos-${{ matrix.arch }}
-    # Both arches build on Apple Silicon (macos-14): the M-series runners are
+    # Both arches build on Apple Silicon (macos-15): the M-series runners are
     # plentiful, whereas Intel macos-13 runners queue for ages. An arm64 Mac
     # cross-compiles x86_64 natively (Xcode ships both SDKs + clang can target
     # x86_64), so the Intel binary is just a `--target` away — and it runs on
     # real Intel Macs identically to a native build.
-    runs-on: macos-14
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:

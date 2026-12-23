@@ -18,9 +18,9 @@ on:
 jobs:
   build:
     name: build ${{ matrix.arch }}
-    # Both arches build on Apple Silicon (macos-14) — Intel macos-13 runners
+    # Both arches build on Apple Silicon (macos-15) — Intel macos-13 runners
     # queue for a long time. An arm64 Mac cross-compiles x86_64 natively.
-    runs-on: macos-14
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
