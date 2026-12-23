@@ -786,6 +786,7 @@ pub fn capsimg_installed() -> bool {
         "/usr/lib/caps",
         "/usr/local/lib",
         "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
         "/opt/homebrew/lib",
     ] {
         dirs.push(std::path::PathBuf::from(d));

@@ -3,6 +3,16 @@
 What changed in each release of The Lube Shop, newest first. Each section is
 also published as that version's release notes on GitHub.
 
+## 1.1.11 — 2026-12-22
+
+- **A .deb for the Raspberry Pi.** `lubeshop_*_arm64.deb` installs on 64-bit
+  Raspberry Pi OS and other 64-bit ARM Debian or Ubuntu systems (issue #1).
+- **Fix: the .deb wouldn't install on Debian 12 or Ubuntu 22.04.** It asked for a
+  newer system library than they have. The packages, and the `-gnu` archives for PC
+  and ARM, now work on Debian 12, Ubuntu 22.04, Raspberry Pi OS Bookworm and newer.
+- On ARM, the Tools menu now finds a capsimage library installed in the system's
+  own library folder.
+
 ## 1.1.10 — 2026-10-22
 
 - **Insert several files at once.** In a disk image's insert picker, Space ticks

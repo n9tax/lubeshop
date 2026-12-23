@@ -91,7 +91,8 @@ delete the file.
 Grab **`lubeshop-*-x86_64-unknown-linux-musl.tar.gz`** — the musl build runs on
 any distribution (Arch, Fedora, openSUSE, older glibc systems, …). There's also
 a `-gnu` build if you prefer, and an `-aarch64-unknown-linux-gnu` one for 64-bit
-ARM (Raspberry Pi 4/5).
+ARM (Raspberry Pi 3/4/5 on 64-bit Raspberry Pi OS). The `-gnu` builds need
+glibc 2.35 or newer: Debian 12, Ubuntu 22.04, or later.
 
 1. Extract the archive:
    ```sh
@@ -164,22 +165,31 @@ Grab **`lubeshop-*-x86_64-pc-windows-msvc.zip`**.
    *App Installer* from the Microsoft Store. Everything else the app pulls
    from bundled downloads at first use — nothing to install by hand.
 
-### Debian / Ubuntu / Mint (.deb)
+### Debian / Ubuntu / Mint / Raspberry Pi OS (.deb)
 
 Prefer a real system package that puts `lubeshop` on your `PATH` and pulls in the
-apt-packaged helpers automatically? Download **`lubeshop_*_amd64.deb`** from
-[Releases](../../releases) and install it with `apt` (which resolves the
-dependencies — plain `dpkg -i` won't):
+apt-packaged helpers automatically? Download the `.deb` for your machine from
+[Releases](../../releases):
+
+- **`lubeshop_*_amd64.deb`** — PCs
+- **`lubeshop_*_arm64.deb`** — Raspberry Pi and other 64-bit ARM boards
+
+Then install it with `apt` (which resolves the dependencies — plain `dpkg -i`
+won't):
 
 ```sh
-sudo apt install ./lubeshop_1.0.0-1_amd64.deb
+sudo apt install ./lubeshop_*_arm64.deb     # or _amd64.deb on a PC
 ```
+
+On a Pi you need the 64-bit Raspberry Pi OS: `dpkg --print-architecture` should
+say `arm64`. There is no 32-bit (`armhf`) package.
 
 This installs the `lubeshop` command system-wide and recommends the helpers that
 Debian/Ubuntu package (**cpmtools**, **mtools**, and **VICE** where available).
 Anything not in your distro's repos — Greaseweazle (`gw`), amitools, HxC,
 AppleCommander — installs on demand from the in-app **Tools** menu. Works on
-Debian 12+, Ubuntu 22.04+, and their derivatives (Mint, Pop!_OS, …).
+Debian 12+, Ubuntu 22.04+, Raspberry Pi OS Bookworm or newer (64-bit), and
+their derivatives (Mint, Pop!_OS, …).
 
 To remove it later: `sudo apt remove lubeshop`.
 

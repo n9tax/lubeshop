@@ -57,11 +57,17 @@ when it's wrong; Arch users just quietly get an old version.
 
 3. `release.yml` builds these and attaches them (+ `.sha256`) to a GitHub Release
    named after the tag:
-   - `x86_64-unknown-linux-gnu` — smallest, for recent distros
+   - `x86_64-unknown-linux-gnu` — smallest, needs glibc 2.35+
    - `x86_64-unknown-linux-musl` — fully static, runs on any distro (hand this to
      testers when unsure)
    - `aarch64-unknown-linux-gnu` — Raspberry Pi 4/5 etc.
-   - **`lubeshop_<ver>_amd64.deb`** — Debian/Ubuntu package
+   - **`lubeshop_<ver>_amd64.deb`**, **`lubeshop_<ver>_arm64.deb`** — Debian/Ubuntu
+     packages for PCs and 64-bit Raspberry Pi OS
+
+   The `-gnu` tarballs and the `.deb`s are built in an Ubuntu 22.04 container on
+   purpose: a binary needs at least the glibc it was built against, and building on
+   the newer runner made 1.1.10 refuse to install on Debian 12. `deb-install` checks
+   that both packages install and start there before anything is published.
 
    Each tarball contains the `lubeshop` binary + `README.md`. Testers just extract
    and run `./lubeshop`; the in-app **Tools** menu installs the external tools.
